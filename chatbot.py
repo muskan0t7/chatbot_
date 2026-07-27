@@ -2,10 +2,6 @@ import json
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-# ---------------------------------------
-# Intent Mapping
-# ---------------------------------------
-
 INTENT_MAP = {
     "about": [
         "about",
@@ -105,9 +101,6 @@ COMPANY_INFO = {
     }
 }
 
-# ---------------------------------------
-# Detect Intent
-# ---------------------------------------
 
 def detect_intent(question):
 
@@ -122,10 +115,6 @@ def detect_intent(question):
 
     return None
 
-
-# ---------------------------------------
-# Load Website Data
-# ---------------------------------------
 
 def load_data():
 
@@ -142,9 +131,6 @@ vectorizer = TfidfVectorizer(stop_words="english")
 tfidf_matrix = vectorizer.fit_transform(documents)
 
 
-# ---------------------------------------
-# Extract Relevant Answer
-# ---------------------------------------
 
 def get_relevant_answer(question, content):
 
@@ -168,9 +154,7 @@ def get_relevant_answer(question, content):
 
     question_lower = question.lower()
 
-    # ----------------------------
-    # Phone Number
-    # ----------------------------
+  
 
     if any(word in question_lower for word in ["phone", "number", "contact number"]):
         phones = []
@@ -182,9 +166,8 @@ def get_relevant_answer(question, content):
         if phones:
             return "".join(phones)
 
-    # ----------------------------
-    # Email
-    # ----------------------------
+   
+
 
     if any(word in question_lower for word in [
         "email",
@@ -194,10 +177,6 @@ def get_relevant_answer(question, content):
     ]):
         return f"Email: {COMPANY_INFO['email']}"
 
-    # ----------------------------
-    # Website
-    # ----------------------------
-
     if any(word in question_lower for word in [
         "website",
         "official website",
@@ -205,9 +184,6 @@ def get_relevant_answer(question, content):
     ]):
         return f"Official Website: {COMPANY_INFO['website']}"
 
-    # ----------------------------
-    # Founder / CEO / Owner
-    # ----------------------------
 
     if any(word in question_lower for word in [
         "founder",
@@ -222,9 +198,7 @@ def get_relevant_answer(question, content):
             "Technologies website."
         )
 
-    # ----------------------------
-    # Headquarters
-    # ----------------------------
+   
 
     if any(word in question_lower for word in [
         "headquarters",
@@ -236,9 +210,6 @@ def get_relevant_answer(question, content):
             "in Dubai, United Arab Emirates."
         )
 
-    # ----------------------------
-    # Office Locations
-    # ----------------------------
 
     if any(word in question_lower for word in [
         "address",
@@ -285,9 +256,6 @@ Phone:
 
 Ask me if you want the address of a specific office."""
 
-    # ----------------------------
-    # Clean Lines
-    # ----------------------------
 
     sentences = []
     for line in content.splitlines():
@@ -320,9 +288,7 @@ Ask me if you want the address of a specific office."""
     if answer:
         return "\n".join(answer)
     return sentences[0]
-# ---------------------------------------
-# Get Page by URL Keyword
-# ---------------------------------------
+
 
 def get_page_by_keyword(keyword, question):
 
@@ -342,10 +308,6 @@ def get_page_by_keyword(keyword, question):
 
     return None
 
-
-# ---------------------------------------
-# Search Answer
-# ---------------------------------------
 
 def search_answer(question):
     question = question.lower().strip()
@@ -384,9 +346,7 @@ def search_answer(question):
         "aiml": "/aiml"
     }
 
-    # ----------------------------
-    # Intent Routing
-    # ----------------------------
+
 
     if intent:
         page = get_page_by_keyword(
@@ -397,9 +357,7 @@ def search_answer(question):
         if page:
             return page
 
-    # ----------------------------
-    # TF-IDF Search
-    # ----------------------------
+
 
     question_vector = vectorizer.transform([question])
 
@@ -453,9 +411,6 @@ def search_answer(question):
         )
     }
 
-# ---------------------------------------
-# Console Chatbot
-# ---------------------------------------
 
 def chatbot():
 
@@ -493,10 +448,6 @@ def chatbot():
         print(result["content"])
         print("=" * 65 + "\n")
 
-
-# ---------------------------------------
-# Main
-# ---------------------------------------
 
 if __name__ == "__main__":
     chatbot()
