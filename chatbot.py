@@ -2,6 +2,10 @@ import json
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+# ---------------------------------------
+# Intent Mapping
+# ---------------------------------------
+
 INTENT_MAP = {
     "about": [
         "about",
@@ -76,31 +80,40 @@ COMPANY_INFO = {
 
     "email": "enquiry@phoenixdigitaltech.net",
 
+     "phones": {
+        "Dubai": "+971 4 262 3107",
+        "USA": "+1 (302) 384-9849",
+        "India": "+91 98 4554 0864"
+    },
+
     "offices": {
 
         "uae": {
             "country": "United Arab Emirates",
             "city": "Dubai",
-            "address": "...",
+            "address": "Office 302B, 58 2nd Street, Khalil Ibrahim Al Sayegh Building, Umm Hurair, Oud Mehta,Dubai, United Arab Emirates",
             "phone": "+971 4 262 3107"
         },
 
         "india": {
             "country": "India",
             "city": "India",
-            "address": "...",
+            "address": "MIDC Floor No. 1, Wing-B, Shubham Building,Opp MESB Power House, Dombivli, Maharashtra",
             "phone": "+91 98 4554 0864"
         },
 
         "usa": {
             "country": "United States",
             "city": "USA",
-            "address": "...",
+            "address": "2604 Whittier Place,Wilmington, DE 19808",
             "phone": "+1 (302) 384-9849"
         }
     }
 }
 
+# ---------------------------------------
+# Detect Intent
+# ---------------------------------------
 
 def detect_intent(question):
 
@@ -115,6 +128,10 @@ def detect_intent(question):
 
     return None
 
+
+# ---------------------------------------
+# Load Website Data
+# ---------------------------------------
 
 def load_data():
 
@@ -131,6 +148,9 @@ vectorizer = TfidfVectorizer(stop_words="english")
 tfidf_matrix = vectorizer.fit_transform(documents)
 
 
+# ---------------------------------------
+# Extract Relevant Answer
+# ---------------------------------------
 
 def get_relevant_answer(question, content):
 
@@ -154,20 +174,197 @@ def get_relevant_answer(question, content):
 
     question_lower = question.lower()
 
-  
+ # ----------------------------
+# Phone Number
+# ----------------------------
 
-    if any(word in question_lower for word in ["phone", "number", "contact number"]):
-        phones = []
-        for line in content.splitlines():
-            line = line.strip()
-            if "+" in line or any(char.isdigit() for char in line):
-                phones.append(line)
-        phones = [phone for phone in phones if phone]
-        if phones:
-            return "".join(phones)
+    if any(word in question_lower for word in [
+        "phone",
+        "number",
+        "contact",
+        "contact number",
+        "mobile",
+        "telephone",
+        "call"
+    ]):
 
-   
+        return f"""📞 Contact Details
 
+    🇦🇪 Dubai Office
+    {COMPANY_INFO['phones']['Dubai']}
+
+    🇺🇸 USA Office
+    {COMPANY_INFO['phones']['USA']}
+
+    🇮🇳 India Office
+    {COMPANY_INFO['phones']['India']}
+
+    ✉ Email
+    {COMPANY_INFO['email']}
+
+    🌐 Website
+    {COMPANY_INFO['website']}
+    """
+
+# ----------------------------
+# Services
+# ----------------------------
+
+    if any(word in question_lower for word in [
+        "services",
+        "service",
+        "solutions",
+        "offer",
+        "provide",
+        "what do you do"
+    ]):
+
+        return {
+            "title": "Our Services",
+            "content": """We provide a comprehensive range of digital technology services:
+
+    ☁ Cloud Services
+    • Cloud Advisory & Assessment
+    • Cloud Migration
+    • Cloud Operations
+    • Cloud Native Services
+    • AWS, Azure, GCP & Oracle Cloud
+
+    🤖 Artificial Intelligence & Machine Learning
+    • AI/ML Consulting
+    • Use Case Development
+    • Model Training & Development
+    • Model Deployment & Integration
+    • Generative AI Solutions
+
+    🔒 Cyber Security
+    • Data Security & Management
+    • AI Security Solutions
+    • Compliance & Risk Assessment
+    • Next-Gen Security with AI & ML
+
+    ⚙ Automation
+    • Hyper Automation
+    • Agentic Automation
+    • Low-Code / No-Code Solutions
+
+    📊 Digital Transformation
+    • IT Operations Management (ITOM)
+    • Data Management & Integration
+    • Business Process Transformation
+
+    💬 You can also ask me about a specific service such as:
+    • Cloud Services
+    • AI Services
+    • Cyber Security
+    • Hyper Automation
+    """
+        }
+    # ----------------------------
+    # AI Services
+    # ----------------------------
+
+    words = question_lower.split()
+
+    if (
+        "ai" in words or
+        "ml" in words or
+        "ai services" in question_lower or
+        "artificial intelligence" in question_lower or
+        "machine learning" in question_lower
+    ):
+
+        return {
+            "title": "AI & Machine Learning Services",
+            "content": """We offer advanced AI & Machine Learning solutions including:
+
+    🤖 AI/ML Consulting
+    📊 Use Case Development
+    🧠 Model Training & Development
+    🚀 Model Deployment & Integration
+    📁 Data Management & Integration
+    ✨ Generative AI Solutions
+
+    Our AI solutions help organizations automate processes, improve decision-making, and drive innovation.
+    """
+        }
+    # ----------------------------
+    # Cyber Security
+    # ----------------------------
+
+    if any(word in question_lower for word in [
+        "cyber",
+        "security",
+        "cyber security"
+    ]):
+
+        return {
+            "title": "Cyber Security Services",
+            "content": """Our security solutions include:
+
+    🔒 Data Security & Management
+    🛡 AI Security Solutions
+    📋 Compliance & Risk Assessment
+    ⚡ Next-Generation Security with AI & ML
+
+    We help businesses protect their infrastructure, applications, and sensitive data against evolving cyber threats.
+    """
+        }
+
+# ----------------------------
+    # Cloud Services
+    # ----------------------------
+
+    if any(word in question_lower for word in [
+        "cloud",
+        "cloud service",
+        "cloud services",
+        "aws",
+        "azure",
+        "gcp",
+        "google cloud",
+        "oracle cloud",
+        "oci",
+        "cloud migration"
+    ]):
+
+        return {
+            "title": "Cloud Services",
+            "content": """We provide end-to-end cloud solutions to help businesses modernize their IT infrastructure.
+
+    ☁ Cloud Advisory & Assessment
+    • Cloud Readiness Assessment
+    • Cloud Strategy & Consulting
+
+    🚀 Cloud Migration
+    • Application Migration
+    • Infrastructure Migration
+    • Database Migration
+
+    ⚙ Cloud Operations
+    • Cloud Monitoring
+    • Performance Optimization
+    • Cost Optimization
+    • Backup & Disaster Recovery
+
+    🌐 Cloud Platforms
+    • Amazon Web Services (AWS)
+    • Microsoft Azure
+    • Google Cloud Platform (GCP)
+    • Oracle Cloud Infrastructure (OCI)
+
+    🏗 Cloud Native Services
+    • Containerization
+    • Kubernetes
+    • Microservices
+    • DevOps Integration
+
+    Our cloud experts help organizations build secure, scalable, and high-performance cloud environments.
+    """
+        }
+        # ----------------------------
+    # Email
+    # ----------------------------
 
     if any(word in question_lower for word in [
         "email",
@@ -177,13 +374,10 @@ def get_relevant_answer(question, content):
     ]):
         return f"Email: {COMPANY_INFO['email']}"
 
-    if any(word in question_lower for word in [
-        "website",
-        "official website",
-        "site"
-    ]):
-        return f"Official Website: {COMPANY_INFO['website']}"
-
+    
+    # ----------------------------
+    # Founder / CEO / Owner
+    # ----------------------------
 
     if any(word in question_lower for word in [
         "founder",
@@ -198,7 +392,9 @@ def get_relevant_answer(question, content):
             "Technologies website."
         )
 
-   
+    # ----------------------------
+    # Headquarters
+    # ----------------------------
 
     if any(word in question_lower for word in [
         "headquarters",
@@ -210,6 +406,37 @@ def get_relevant_answer(question, content):
             "in Dubai, United Arab Emirates."
         )
 
+# ----------------------------
+    # About Company
+    # ----------------------------
+
+    if any(word in question_lower for word in [
+        "what is phoenix",
+        "about phoenix",
+        "about company",
+        "about",
+        "who are you",
+        "company"
+    ]):
+
+        return {
+            "title": "About Phoenix Digital Technologies",
+            "content": """Phoenix Digital Technologies is a global technology consulting and digital transformation company.
+
+    We specialize in:
+
+    ☁ Cloud Services
+    🤖 Artificial Intelligence & Machine Learning
+    🔒 Cyber Security
+    ⚙ Hyper Automation
+    📊 Digital Transformation
+
+    With offices in the UAE, USA, and India, Phoenix Digital Technologies helps businesses innovate, modernize, and accelerate their digital journey using cutting-edge technologies.
+    """
+        }
+    # ----------------------------
+    # Office Locations
+    # ----------------------------
 
     if any(word in question_lower for word in [
         "address",
@@ -256,6 +483,9 @@ Phone:
 
 Ask me if you want the address of a specific office."""
 
+    # ----------------------------
+    # Clean Lines
+    # ----------------------------
 
     sentences = []
     for line in content.splitlines():
@@ -288,7 +518,9 @@ Ask me if you want the address of a specific office."""
     if answer:
         return "\n".join(answer)
     return sentences[0]
-
+# ---------------------------------------
+# Get Page by URL Keyword
+# ---------------------------------------
 
 def get_page_by_keyword(keyword, question):
 
@@ -298,16 +530,25 @@ def get_page_by_keyword(keyword, question):
 
         if keyword in page["url"].lower():
 
+            answer = get_relevant_answer(
+                question,
+                page["content"]
+            )
+
+            if isinstance(answer, dict):
+                return answer
+
             return {
                 "title": "Phoenix Digital Technologies",
-                "content": get_relevant_answer(
-                    question,
-                    page["content"]
-                )
+                "content": answer
             }
 
     return None
 
+
+# ---------------------------------------
+# Search Answer
+# ---------------------------------------
 
 def search_answer(question):
     question = question.lower().strip()
@@ -332,7 +573,11 @@ def search_answer(question):
             "title": "Phoenix Digital Technologies",
             "content": "Thank you for visiting Phoenix Digital Technologies. Have a great day!"
         }
-
+    if question in ["website", "site", "official website", "url", "web"]:
+        return {
+            "title": "Official Website",
+            "content": f"🌐 {COMPANY_INFO['website']}"
+        }
     intent = detect_intent(question)
 
     # Intent -> URL keyword mapping
@@ -346,7 +591,9 @@ def search_answer(question):
         "aiml": "/aiml"
     }
 
-
+    # ----------------------------
+    # Intent Routing
+    # ----------------------------
 
     if intent:
         page = get_page_by_keyword(
@@ -357,7 +604,9 @@ def search_answer(question):
         if page:
             return page
 
-
+    # ----------------------------
+    # TF-IDF Search
+    # ----------------------------
 
     question_vector = vectorizer.transform([question])
 
@@ -403,14 +652,22 @@ def search_answer(question):
 
     page = pages[best_index]
 
+    answer = get_relevant_answer(question, page["content"])
+
+    # If get_relevant_answer() already returned a dictionary,
+    # pass it through unchanged.
+    if isinstance(answer, dict):
+        return answer
+
+    # Otherwise wrap the string response.
     return {
         "title": "Phoenix Digital Technologies",
-        "content": get_relevant_answer(
-            question,
-            page["content"]
-        )
+        "content": answer
     }
 
+# ---------------------------------------
+# Console Chatbot
+# ---------------------------------------
 
 def chatbot():
 
@@ -448,6 +705,10 @@ def chatbot():
         print(result["content"])
         print("=" * 65 + "\n")
 
+
+# ---------------------------------------
+# Main
+# ---------------------------------------
 
 if __name__ == "__main__":
     chatbot()
